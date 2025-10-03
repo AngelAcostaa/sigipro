@@ -1,0 +1,110 @@
+{% extends 'base_admin.html' %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-edit me-2"></i> Editar Video Educativo
+            </h3>
+        </div>
+        <form method="POST">
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="titulo">Título <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="titulo" 
+                                   name="titulo" 
+                                   value="{{ video.titulo }}"
+                                   required 
+                                   maxlength="200">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea class="form-control" 
+                                      id="descripcion" 
+                                      name="descripcion" 
+                                      rows="4">{{ video.descripcion or '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="url_video">URL del Video (YouTube/Vimeo) <span class="text-danger">*</span></label>
+                            <input type="url" 
+                                   class="form-control" 
+                                   id="url_video" 
+                                   name="url_video" 
+                                   value="{{ video.url_video }}"
+                                   required>
+                            <small class="form-text text-muted">
+                                Para YouTube: usa el formato de embed (https://www.youtube.com/embed/VIDEO_ID)
+                            </small>
+                        </div>
+
+                        <!-- Vista previa del video -->
+                        <div class="form-group">
+                            <label>Vista Previa</label>
+                            <div class="embed-responsive embed-responsive-16by9">
+                                <iframe class="embed-responsive-item" 
+                                        src="{{ video.url_video }}" 
+                                        allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="general" {% if video.categoria == 'general' %}selected{% endif %}>General</option>
+                                <option value="cultura" {% if video.categoria == 'cultura' %}selected{% endif %}>Cultura</option>
+                                <option value="historia" {% if video.categoria == 'historia' %}selected{% endif %}>Historia</option>
+                                <option value="territorio" {% if video.categoria == 'territorio' %}selected{% endif %}>Territorio</option>
+                                <option value="lengua" {% if video.categoria == 'lengua' %}selected{% endif %}>Lengua Iku</option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info mt-3">
+                            <strong>Información:</strong>
+                            <ul class="mb-0 mt-2" style="font-size: 0.9rem;">
+                                <li>Fecha de publicación: {{ video.fecha_publicacion.strftime('%d/%m/%Y') if video.fecha_publicacion else 'N/A' }}</li>
+                                <li>Autor: {{ video.autor_nombre or 'Sistema' }}</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <strong>Recuerda:</strong> Para YouTube usa el formato:
+                            <code>https://www.youtube.com/embed/VIDEO_ID</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i> Guardar Cambios
+                </button>
+                <a href="{{ url_for('modulo.admin_modulo') }}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

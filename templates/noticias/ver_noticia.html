@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ noticia.titulo }} - SIGIC{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Botón volver -->
+                <a href="{{ url_for('noticias.noticias') }}" class="btn btn-outline-secondary mb-4">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a Noticias
+                </a>
+
+                <!-- Título -->
+                <h1 class="display-5 mb-3">{{ noticia.titulo }}</h1>
+
+                <!-- Metadatos -->
+                <div class="d-flex align-items-center mb-4 text-muted">
+                    <div class="me-4">
+                        <i class="fas fa-user me-2"></i>{{ noticia.autor_nombre }}
+                    </div>
+                    <div>
+                        <i class="fas fa-calendar me-2"></i>{{ noticia.fecha_publicacion | es_fecha("d 'de' MMMM 'de' yyyy") }}
+                    </div>
+                </div>
+
+                <!-- Imagen principal -->
+                {% if noticia.imagen_principal %}
+                <div class="mb-4">
+                    <img src="{{ url_for('static', filename='uploads/noticias/' + noticia.imagen_principal) }}" 
+                         class="img-fluid rounded shadow" 
+                         alt="{{ noticia.titulo }}">
+                </div>
+                {% endif %}
+
+                <!-- Contenido -->
+                <div class="content-text mb-4">
+                    {{ noticia.contenido|safe|replace('\n', '<br>') }}
+                </div>
+
+                <!-- Galería de imágenes -->
+                {% if galeria %}
+                <div class="mt-5">
+                    <h3 class="mb-3">Galería</h3>
+                    <div class="row g-3">
+                        {% for img in galeria %}
+                        <div class="col-md-4">
+                            <a href="{{ url_for('static', filename='uploads/noticias/' + img.imagen) }}" 
+                               data-lightbox="galeria" 
+                               data-title="{{ img.descripcion or noticia.titulo }}">
+                                <img src="{{ url_for('static', filename='uploads/noticias/' + img.imagen) }}" 
+                                     class="img-fluid rounded shadow-sm hover-zoom" 
+                                     alt="{{ img.descripcion or 'Imagen' }}">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Compartir -->
+                <div class="mt-5 pt-4 border-top">
+                    <h5 class="mb-3">Compartir</h5>
+                    <div class="d-flex gap-2">
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url }}" 
+                           target="_blank" 
+                           class="btn btn-outline-primary">
+                            <i class="fab fa-facebook-f"></i> Facebook
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?url={{ request.url }}&text={{ noticia.titulo }}" 
+                           target="_blank" 
+                           class="btn btn-outline-info">
+                            <i class="fab fa-twitter"></i> Twitter
+                        </a>
+                        <a href="https://wa.me/?text={{ noticia.titulo }}%20{{ request.url }}" 
+                           target="_blank" 
+                           class="btn btn-outline-success">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.content-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    text-align: justify;
+}
+.hover-zoom {
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+.hover-zoom:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}

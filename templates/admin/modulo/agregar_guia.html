@@ -1,0 +1,117 @@
+{% extends 'base_admin.html' %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-plus-circle me-2"></i> Nueva Guía Educativa
+            </h3>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="titulo">Título <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="titulo" 
+                                   name="titulo" 
+                                   required 
+                                   maxlength="200"
+                                   placeholder="Ej: Guía de la Lengua Iku">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contenido">Descripción/Contenido</label>
+                            <textarea class="form-control" 
+                                      id="contenido" 
+                                      name="contenido" 
+                                      rows="6"
+                                      placeholder="Descripción breve del contenido de la guía..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="general">General</option>
+                                <option value="lenguaje">Lenguaje</option>
+                                <option value="historia">Historia</option>
+                                <option value="cultura">Cultura</option>
+                                <option value="territorio">Territorio</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="archivo">Archivo PDF <span class="text-danger">*</span></label>
+                            <div class="custom-file">
+                                <input type="file" 
+                                       class="custom-file-input" 
+                                       id="archivo" 
+                                       name="archivo" 
+                                       accept=".pdf"
+                                       required
+                                       onchange="previewPDF(event)">
+                                <label class="custom-file-label" for="archivo">Seleccionar PDF</label>
+                            </div>
+                            <small class="form-text text-muted">Solo archivos PDF</small>
+                            <div id="pdf-preview" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i> Guardar Guía
+                </button>
+                <a href="{{ url_for('modulo.admin_modulo') }}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+$('.custom-file-input').on('change', function() {
+    let fileName = $(this).val().split('\\').pop();
+    if(fileName) {
+        $(this).next('.custom-file-label').html(fileName);
+    }
+});
+
+function previewPDF(event) {
+    const preview = document.getElementById('pdf-preview');
+    const file = event.target.files[0];
+    
+    if (file) {
+        const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+        preview.innerHTML = `
+            <div class="alert alert-info mt-2">
+                <i class="fas fa-file-pdf"></i> ${file.name}<br>
+                <small>Tamaño: ${fileSize} MB</small>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

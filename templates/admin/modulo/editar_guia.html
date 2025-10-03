@@ -1,0 +1,128 @@
+{% extends 'base_admin.html' %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-edit me-2"></i> Editar Guía Educativa
+            </h3>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="titulo">Título <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="titulo" 
+                                   name="titulo" 
+                                   value="{{ guia.titulo }}"
+                                   required 
+                                   maxlength="200">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contenido">Descripción/Contenido</label>
+                            <textarea class="form-control" 
+                                      id="contenido" 
+                                      name="contenido" 
+                                      rows="6">{{ guia.contenido or '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="general" {% if guia.categoria == 'general' %}selected{% endif %}>General</option>
+                                <option value="lenguaje" {% if guia.categoria == 'lenguaje' %}selected{% endif %}>Lenguaje</option>
+                                <option value="historia" {% if guia.categoria == 'historia' %}selected{% endif %}>Historia</option>
+                                <option value="cultura" {% if guia.categoria == 'cultura' %}selected{% endif %}>Cultura</option>
+                                <option value="territorio" {% if guia.categoria == 'territorio' %}selected{% endif %}>Territorio</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Archivo Actual</label>
+                            {% if guia.archivo_pdf %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-file-pdf"></i> {{ guia.archivo_pdf }}<br>
+                                <a href="{{ url_for('modulo.descargar_guia', guia_id=guia.id) }}" 
+                                   class="btn btn-sm btn-primary mt-2" target="_blank">
+                                    <i class="fas fa-download"></i> Descargar
+                                </a>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">Sin archivo</p>
+                            {% endif %}
+                            
+                            <label for="archivo">Cambiar Archivo PDF</label>
+                            <div class="custom-file">
+                                <input type="file" 
+                                       class="custom-file-input" 
+                                       id="archivo" 
+                                       name="archivo" 
+                                       accept=".pdf"
+                                       onchange="previewPDF(event)">
+                                <label class="custom-file-label" for="archivo">Seleccionar nuevo PDF</label>
+                            </div>
+                            <small class="form-text text-muted">Dejar vacío para mantener el archivo actual</small>
+                            <div id="pdf-preview" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i> Guardar Cambios
+                </button>
+                <a href="{{ url_for('modulo.admin_modulo') }}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+$('.custom-file-input').on('change', function() {
+    let fileName = $(this).val().split('\\').pop();
+    if(fileName) {
+        $(this).next('.custom-file-label').html(fileName);
+    }
+});
+
+function previewPDF(event) {
+    const preview = document.getElementById('pdf-preview');
+    const file = event.target.files[0];
+    
+    if (file) {
+        const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+        preview.innerHTML = `
+            <div class="alert alert-success mt-2">
+                <i class="fas fa-file-pdf"></i> Nuevo: ${file.name}<br>
+                <small>Tamaño: ${fileSize} MB</small>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

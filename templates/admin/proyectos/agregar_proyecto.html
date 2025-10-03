@@ -1,0 +1,144 @@
+{% extends 'base_admin.html' %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-plus-circle me-2"></i> Nuevo Proyecto
+            </h3>
+        </div>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="nombre">Nombre del Proyecto <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="nombre" 
+                                   name="nombre" 
+                                   required 
+                                   maxlength="200"
+                                   placeholder="Ingrese el nombre del proyecto">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea class="form-control" 
+                                      id="descripcion" 
+                                      name="descripcion" 
+                                      rows="8"
+                                      placeholder="Describa los objetivos y alcances del proyecto..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="fecha_inicio">Fecha de Inicio</label>
+                                    <input type="date" 
+                                           class="form-control" 
+                                           id="fecha_inicio" 
+                                           name="fecha_inicio">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="fecha_fin">Fecha de Finalización</label>
+                                    <input type="date" 
+                                           class="form-control" 
+                                           id="fecha_fin" 
+                                           name="fecha_fin">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="estado">Estado</label>
+                            <select class="form-control" id="estado" name="estado">
+                                <option value="activo" selected>Activo</option>
+                                <option value="completado">Completado</option>
+                                <option value="cancelado">Cancelado</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="responsable_id">Responsable</label>
+                            <select class="form-control" id="responsable_id" name="responsable_id">
+                                <option value="">Sin asignar</option>
+                                {% for usuario in usuarios %}
+                                <option value="{{ usuario.id }}">{{ usuario.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imagen">Imagen del Proyecto</label>
+                            <div class="custom-file">
+                                <input type="file" 
+                                       class="custom-file-input" 
+                                       id="imagen" 
+                                       name="imagen" 
+                                       accept="image/*"
+                                       onchange="previewImage(event)">
+                                <label class="custom-file-label" for="imagen">Seleccionar imagen</label>
+                            </div>
+                            <small class="form-text text-muted">Formatos: JPG, PNG, GIF</small>
+                            <div id="preview" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i> Guardar Proyecto
+                </button>
+                <a href="{{ url_for('proyectos.admin_proyectos') }}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+$('.custom-file-input').on('change', function() {
+    let fileName = $(this).val().split('\\').pop();
+    if(fileName) {
+        $(this).next('.custom-file-label').html(fileName);
+    }
+});
+
+function previewImage(event) {
+    const preview = document.getElementById('preview');
+    preview.innerHTML = '';
+    
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" class="img-thumbnail mt-2" style="max-width: 100%; height: auto;">`;
+        }
+        reader.readAsDataURL(file);
+    }
+}
+</script>
+{% endblock %}

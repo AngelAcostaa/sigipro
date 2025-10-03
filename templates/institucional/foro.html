@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Foro - SIGI{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Foro de la Comunidad</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Formulario para crear nuevo tema -->
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.titulo.label(class="form-label") }}
+                            {{ form.titulo(class="form-control", placeholder="Título del tema") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.contenido.label(class="form-label") }}
+                            {{ form.contenido(class="form-control", rows="3", placeholder="Escribe tu mensaje...") }}
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Crear Tema
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de temas del foro -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Temas recientes</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                {% for tema in temas %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{{ url_for('foro.ver_tema', tema_id=tema.id) }}" class="fw-bold text-decoration-none">
+                                {{ tema.titulo }}
+                            </a>
+                            <div class="small text-muted">
+                                {% if tema.fecha_modificacion %}
+                                &nbsp;•&nbsp;<small class="text-warning">Modificado: {{ tema.fecha_modificacion.strftime('%d/%m/%Y %H:%M') }}</small>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill">
+                            {{ tema.num_respuestas }} respuestas
+                        </span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-center text-muted">
+                        No hay temas aún. ¡Sé el primero en participar!
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base_admin.html' %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-plus-circle me-2"></i> Nuevo Video Educativo
+            </h3>
+        </div>
+        <form method="POST">
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="titulo">Título <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="titulo" 
+                                   name="titulo" 
+                                   required 
+                                   maxlength="200"
+                                   placeholder="Ej: La Ley de Origen - Sabiduría Arhuaca">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea class="form-control" 
+                                      id="descripcion" 
+                                      name="descripcion" 
+                                      rows="4"
+                                      placeholder="Descripción del contenido del video..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="url_video">URL del Video (YouTube/Vimeo) <span class="text-danger">*</span></label>
+                            <input type="url" 
+                                   class="form-control" 
+                                   id="url_video" 
+                                   name="url_video" 
+                                   required
+                                   placeholder="https://www.youtube.com/embed/...">
+                            <small class="form-text text-muted">
+                                Para YouTube: usa el formato de embed (https://www.youtube.com/embed/VIDEO_ID)
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="categoria">Categoría</label>
+                            <select class="form-control" id="categoria" name="categoria">
+                                <option value="general">General</option>
+                                <option value="cultura">Cultura</option>
+                                <option value="historia">Historia</option>
+                                <option value="territorio">Territorio</option>
+                                <option value="lengua">Lengua Iku</option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>Consejo:</strong> Para obtener la URL de embed de YouTube:
+                            <ol class="mb-0 mt-2" style="font-size: 0.9rem;">
+                                <li>Ve al video en YouTube</li>
+                                <li>Click en "Compartir"</li>
+                                <li>Click en "Insertar"</li>
+                                <li>Copia la URL del src</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i> Guardar Video
+                </button>
+                <a href="{{ url_for('modulo.admin_modulo') }}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

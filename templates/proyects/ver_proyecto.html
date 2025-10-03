@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ proyecto.nombre }} - SIGIC{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Botón volver -->
+                <a href="{{ url_for('proyectos.proyectos') }}" class="btn btn-outline-secondary mb-4">
+                    <i class="fas fa-arrow-left me-2"></i>Volver a Proyectos
+                </a>
+
+                <!-- Badge de estado -->
+                <div class="mb-3">
+                    {% if proyecto.estado == 'activo' %}
+                    <span class="badge bg-primary fs-6">
+                        <i class="fas fa-circle-notch fa-spin me-1"></i>Proyecto Activo
+                    </span>
+                    {% elif proyecto.estado == 'completado' %}
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-check-circle me-1"></i>Proyecto Completado
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger fs-6">
+                        <i class="fas fa-times-circle me-1"></i>Proyecto Cancelado
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Título -->
+                <h1 class="display-5 mb-4">{{ proyecto.nombre }}</h1>
+
+                <!-- Imagen principal -->
+                {% if proyecto.imagen_principal %}
+                <div class="mb-4">
+                    <img src="{{ url_for('static', filename='uploads/proyectos/' + proyecto.imagen_principal) }}" 
+                         class="img-fluid rounded shadow" 
+                         alt="{{ proyecto.nombre }}">
+                </div>
+                {% endif %}
+
+                <!-- Información del proyecto -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            {% if proyecto.responsable_nombre %}
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-muted mb-1">Responsable</h6>
+                                <p class="mb-0">
+                                    <i class="fas fa-user-tie me-2 text-primary"></i>
+                                    {{ proyecto.responsable_nombre }}
+                                </p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if proyecto.fecha_inicio %}
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-muted mb-1">Fecha de Inicio</h6>
+                                <p class="mb-0">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                                    {{ proyecto.fecha_inicio | es_fecha("d 'de' MMMM 'de' yyyy") }}
+                                </p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if proyecto.fecha_fin %}
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-muted mb-1">Fecha de Finalización</h6>
+                                <p class="mb-0">
+                                    <i class="fas fa-calendar-check me-2 text-primary"></i>
+                                    {{ proyecto.fecha_fin | es_fecha("d 'de' MMMM 'de' yyyy") }}
+                                </p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="col-md-6 mb-3">
+                                <h6 class="text-muted mb-1">Estado</h6>
+                                <p class="mb-0">
+                                    <i class="fas fa-info-circle me-2 text-primary"></i>
+                                    {{ proyecto.estado|capitalize }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Descripción -->
+                {% if proyecto.descripcion %}
+                <div class="mb-4">
+                    <h3 class="mb-3">Descripción del Proyecto</h3>
+                    <div class="content-text">
+                        {{ proyecto.descripcion|safe|replace('\n', '<br>') }}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Botón de contacto -->
+                <div class="mt-5 p-4 bg-light rounded text-center">
+                    <h4 class="mb-3">¿Quieres ser parte de este proyecto?</h4>
+                    <a href="{{ url_for('main.contacto') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-envelope me-2"></i>Contáctanos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.content-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    text-align: justify;
+}
+</style>
+{% endblock %}

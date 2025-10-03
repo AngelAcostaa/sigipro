@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}Materiales Educativos Interculturales - SIGI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='dist/css/modulo.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="educativo-container">
+    <header class="educativo-header">
+        <h1>📚 Materiales Educativos Interculturales</h1>
+        <p class="lead">Explora recursos educativos diseñados especialmente para estudiantes y docentes del Pueblo Arhuaco. Aquí encontrarás guías, videos, juegos y actividades en Iku y español, que fortalecen el conocimiento sobre nuestro territorio y cultura.</p>
+    </header>
+
+    <!-- Estadísticas -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon">📖</div>
+            <div class="stat-info">
+                <h3 id="total-guias">{{ total_guias }}</h3>
+                <p>Guías disponibles</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎥</div>
+            <div class="stat-info">
+                <h3 id="total-videos">{{ total_videos }}</h3>
+                <p>Videos educativos</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">❓</div>
+            <div class="stat-info">
+                <h3 id="total-preguntas">{{ total_preguntas }}</h3>
+                <p>Preguntas interactivas</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="categorias-grid">
+        <!-- Guías de Estudio -->
+        <div class="categoria-card" data-card="guias">
+            <div class="categoria-icono">📘</div>
+            <h3>Guías de estudio</h3>
+            <p>Material didáctico en formato PDF para el aprendizaje autónomo.</p>
+            <button class="btn-recursos" onclick="toggleCard('guias', this)">Ver guías</button>
+            <div class="contenedor-recursos" id="contenedor-guias" style="display: none;">
+                <h4 style="text-align: center; margin-bottom: 20px; color: var(--primary-color);">Guías Disponibles</h4>
+                
+                <!-- Lista de guías -->
+                <div class="guias-lista" id="guias-lista">
+                    <div class="loading-spinner">Cargando guías...</div>
+                </div>
+                
+                
+            </div>
+        </div>
+
+        <!-- Videos Pedagógicos -->
+        <div class="categoria-card" data-card="videos">
+            <div class="categoria-icono">🎥</div>
+            <h3>Videos pedagógicos</h3>
+            <p>Contenido audiovisual educativo sobre nuestra cultura y tradiciones.</p>
+            <button class="btn-recursos" onclick="toggleCard('videos', this)">Ver videos</button>
+            <div class="contenedor-recursos" id="contenedor-videos" style="display: none;">
+                <h4 style="text-align: center; margin-bottom: 20px; color: var(--primary-color);">Videos Educativos</h4>
+                
+                <!-- Lista de videos -->
+                <div class="videos-lista" id="videos-lista">
+                    <div class="loading-spinner">Cargando videos...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actividades Interactivas -->
+        <div class="categoria-card" data-card="actividades">
+            <div class="categoria-icono">🧠</div>
+            <h3>Actividades interactivas</h3>
+            <p>Ejercicios prácticos para reforzar el aprendizaje de manera dinámica.</p>
+            <button class="btn-recursos" onclick="toggleCard('actividades', this)">Iniciar actividad</button>
+            <div class="contenedor-recursos" id="contenedor-preguntas" style="display: none;">
+                <h4 style="text-align: center; margin-bottom: 20px; color: var(--primary-color);">Preguntas Interactivas</h4>
+                
+                <!-- Pestañas de categorías -->
+                <div class="categorias-tabs">
+                    <button class="tab-btn active" data-categoria="cultura" onclick="cambiarCategoria('cultura', this)">Cultura y Costumbres</button>
+                    <button class="tab-btn" data-categoria="practicas" onclick="cambiarCategoria('practicas', this)">Prácticas Culturales</button>
+                    <button class="tab-btn" data-categoria="sagrado" onclick="cambiarCategoria('sagrado', this)">Lugar Sagrado</button>
+                </div>
+                
+                <!-- Contenedor de preguntas por categoría -->
+                <div class="preguntas-container" id="preguntas-container">
+                    <div class="loading-spinner">Cargando preguntas...</div>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+
+
+
+    
+</div>
+
+<script>
+// Variables globales
+let categoriaActual = 'cultura';
+let currentOpenCard = null;
+let guiaAEliminar = null;
+
+// Función para hacer peticiones AJAX
+async function fetchData(url, options = {}) {
+    try {
+        const response = await fetch(url, {
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            },
+            ...options
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error en la petición:', error);
+        return { success: false, mensaje: 'Error de conexión' };
+    }
+}
+
+// Función principal para alternar tarjetas
+function toggleCard(cardType, button) {
+    const contenedorId = 'contenedor-' + (cardType === 'actividades' ? 'preguntas' : cardType);
+    const contenedor = document.getElementById(contenedorId);
+    
+    // Si hay otra tarjeta abierta, cerrarla
+    if (currentOpenCard && currentOpenCard !== cardType) {
+        closeCard(currentOpenCard);
+    }
+    
+    // Alternar la tarjeta actual
+    if (contenedor.style.display === 'block') {
+        contenedor.style.display = 'none';
+        button.textContent = getOriginalButtonText(cardType);
+        currentOpenCard = null;
+    } else {
+        contenedor.style.display = 'block';
+        button.textContent = getCloseButtonText(cardType);
+        currentOpenCard = cardType;
+        
+        // Cargar contenido según el tipo
+        loadContent(cardType);
+    }
+}
+
+// Función para cerrar una tarjeta específica
+function closeCard(cardType) {
+    const contenedorId = 'contenedor-' + (cardType === 'actividades' ? 'preguntas' : cardType);
+    const contenedor = document.getElementById(contenedorId);
+    const button = document.querySelector(`[data-card="${cardType}"] .btn-recursos`);
+    
+    if (contenedor && button) {
+        contenedor.style.display = 'none';
+        button.textContent = getOriginalButtonText(cardType);
+    }
+}
+
+// Función para obtener el texto original del botón
+function getOriginalButtonText(cardType) {
+    switch(cardType) {
+        case 'guias': return 'Ver guías';
+        case 'videos': return 'Ver videos';
+        case 'actividades': return 'Iniciar actividad';
+        default: return 'Ver contenido';
+    }
+}
+
+// Función para obtener el texto de cerrar del botón
+function getCloseButtonText(cardType) {
+    switch(cardType) {
+        case 'guias': return 'Ocultar guías';
+        case 'videos': return 'Ocultar videos';
+        case 'actividades': return 'Ocultar actividades';
+        default: return 'Ocultar contenido';
+    }
+}
+
+// Función para cargar contenido
+function loadContent(cardType) {
+    switch(cardType) {
+        case 'guias':
+            cargarGuias();
+            break;
+        case 'videos':
+            cargarVideos();
+            break;
+        case 'actividades':
+            cargarPreguntas(categoriaActual);
+            break;
+    }
+}
+
+// Función para cambiar categoría de preguntas
+function cambiarCategoria(categoria, button) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    button.classList.add('active');
+    categoriaActual = categoria;
+    cargarPreguntas(categoria);
+}
+
+// Función para cargar guías desde el backend
+async function cargarGuias() {
+    const contenedor = document.getElementById('guias-lista');
+    contenedor.innerHTML = '<div class="loading-spinner">Cargando guías...</div>';
+    
+    const data = await fetchData('/api/guias');
+    
+    if (data.success) {
+        if (data.guias.length === 0) {
+            contenedor.innerHTML = '<p style="text-align: center; color: #666; grid-column: 1 / -1;">No hay guías disponibles actualmente.</p>';
+            return;
+        }
+        
+        contenedor.innerHTML = data.guias.map(guia => `
+            <div class="guia-item">
+                <div class="guia-icono">📄</div>
+                <div class="guia-info">
+                    <h5>${guia.titulo}</h5>
+                    <p>${guia.tamano_formateado} • ${guia.fecha_formateada}</p>
+                    <div class="guia-acciones">
+                        <a href="/api/descargar-guia/${guia.id}" class="descargar-btn" target="_blank">
+                            Descargar
+                        </a>
+                
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        // Actualizar contador
+        document.getElementById('total-guias').textContent = data.guias.length;
+    } else {
+        contenedor.innerHTML = '<p style="text-align: center; color: #e74c3c;">Error al cargar las guías</p>';
+    }
+}
+
+// Función para cargar videos desde el backend
+async function cargarVideos() {
+    const contenedor = document.getElementById('videos-lista');
+    contenedor.innerHTML = '<div class="loading-spinner">Cargando videos...</div>';
+    
+    const data = await fetchData('/api/videos');
+    
+    if (data.success) {
+        contenedor.innerHTML = data.videos.map(video => `
+            <div class="video-item">
+                <div class="video-container">
+                    <iframe src="${video.url}" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <h5>${video.titulo}</h5>
+                    <p>${video.descripcion}</p>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        contenedor.innerHTML = '<p style="text-align: center; color: #e74c3c;">Error al cargar los videos</p>';
+    }
+}
+
+// Función para cargar preguntas desde el backend
+async function cargarPreguntas(categoria) {
+    const contenedor = document.getElementById('preguntas-container');
+    contenedor.innerHTML = '<div class="loading-spinner">Cargando preguntas...</div>';
+    
+    const data = await fetchData(`/api/preguntas/${categoria}`);
+    
+    if (data.success) {
+        if (data.preguntas.length === 0) {
+            contenedor.innerHTML = '<p style="text-align: center; color: #666;">No hay preguntas disponibles en esta categoría.</p>';
+            return;
+        }
+        
+        contenedor.innerHTML = data.preguntas.map((pregunta, index) => `
+            <div class="pregunta" data-pregunta-id="${pregunta.id}">
+                <h4>Pregunta ${index + 1}: ${pregunta.pregunta}</h4>
+                <div class="opciones">
+                    ${pregunta.opciones.map((opcion, i) => 
+                        `<div class="opcion" data-correcta="${opcion.es_correcta}" onclick="responderPregunta(this, ${pregunta.id}, ${i}, '${categoria}')">
+                            ${String.fromCharCode(65 + i)}) ${opcion.texto}
+                        </div>`
+                    ).join('')}
+                </div>
+                <div class="explicacion" id="explicacion-${pregunta.id}">
+                    <strong>Explicación:</strong> ${pregunta.explicacion}
+                </div>
+            </div>
+        `).join('');
+    } else {
+        contenedor.innerHTML = '<p style="text-align: center; color: #e74c3c;">Error al cargar las preguntas</p>';
+    }
+}
+
+// Función para responder pregunta (enviando al backend)
+async function responderPregunta(opcionElement, preguntaId, opcionSeleccionada, categoria) {
+    const data = await fetchData('/api/responder-pregunta', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            pregunta_id: preguntaId,
+            opcion_seleccionada: opcionSeleccionada,
+            categoria: categoria
+        })
+    });
+    
+    if (data.success) {
+        const preguntaElement = opcionElement.closest('.pregunta');
+        const opciones = preguntaElement.querySelectorAll('.opcion');
+        
+        // Remover event listeners y estilos previos
+        opciones.forEach((opcion, index) => {
+            opcion.onclick = null;
+            opcion.classList.remove('correcta', 'incorrecta');
+            
+            if (index === opcionSeleccionada) {
+                opcion.classList.add(data.es_correcta ? 'correcta' : 'incorrecta');
+            }
+            
+            if (index === data.respuesta_correcta && !data.es_correcta) {
+                opcion.classList.add('correcta');
+            }
+        });
+        
+        // Mostrar explicación
+        document.getElementById(`explicacion-${preguntaId}`).style.display = 'block';
+    }
+}
+
+// Función para mostrar modal
+function mostrarModal(titulo, mensaje, tipo = 'success') {
+    const modal = document.getElementById('modal-mensaje');
+    const modalTitulo = document.getElementById('modal-titulo');
+    const modalTexto = document.getElementById('modal-texto');
+    const modalIcon = document.getElementById('modal-icon');
+    
+    modalTitulo.textContent = titulo;
+    modalTexto.textContent = mensaje;
+    
+    if (tipo === 'success') {
+        modalIcon.textContent = '✅';
+    } else if (tipo === 'error') {
+        modalIcon.textContent = '❌';
+    }
+    
+    modal.style.display = 'block';
+}
+
+
+
+
+
+
+
+
+
+// Función para descargar guía
+function descargarGuia(id) {
+    window.open(`/api/descargar-guia/${id}`, '_blank');
+}
+
+// Función para mostrar alertas
+function mostrarAlerta(mensaje, tipo) {
+    const alertContainer = document.getElementById('alert-container') || document.body;
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alert.innerHTML = `
+        ${mensaje}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    alertContainer.appendChild(alert);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+
+</script>
+{% endblock %}
